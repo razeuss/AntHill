@@ -1,0 +1,7 @@
+from os import getenv
+
+MYSQL_HOST = getenv("MYSQL_HOST")
+MYSQL_USER = getenv("MYSQL_USER")
+MYSQL_PASSWORD = getenv("MYSQL_PASSWORD")
+MYSQL_DB = getenv("MYSQL_DB")
+MYSQL_PORT = int(getenv("MYSQL_PORT", 12738))

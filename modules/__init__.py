@@ -1,17 +1,19 @@
 from flask import Flask, g
 import pymysql
 import sys
+from config import ( MYSQL_DB, MYSQL_HOST, MYSQL_PASSWORD, 
+                    MYSQL_USER, MYSQL_PORT)
 
 def get_db():
     ssl_ca_path = 'ca.pem'
     try:
         connection = pymysql.connect(
-            host='ant-hill-systemproject.e.aivencloud.com',
-            user='avnadmin',
-            password='AVNS_GqaCqy7Ur5_hs6iLcyk',
-            database='ant_hill',
+            host=MYSQL_HOST,
+            user=MYSQL_USER,
+            password=MYSQL_PASSWORD,
+            database=MYSQL_DB,
             cursorclass=pymysql.cursors.DictCursor,
-            port=12738,
+            port=MYSQL_PORT,
             ssl={'ca': ssl_ca_path}
         )
         print("Successfully connected to the database!")
