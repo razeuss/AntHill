@@ -1,0 +1,77 @@
+{% extends "baseCompany.html" %}
+{% block title %}Company Profile{% endblock %}
+{% block content %}
+<div class="profile-container">
+    <!-- Left Section: Profile Info -->
+    <div class="profile-info scrollable content">
+        <img src="{{ url_for('static', filename='images/GIO_SANCHEZ.PNG') }}" alt="Profile Picture" class="profile-picture">
+        <h2>{{ employer_name }} <img src="{{ url_for('static', filename='images/verified.svg') }}" alt="Verified" class="verified-icon"></h2>
+        <p>Iligan City, Philippines</p>
+        <div class="rating">
+            <span>RATING</span>
+            <p class="rating-value">4.8 / 5</p>
+            <div class="stars">
+                &#9733; &#9733; &#9733; &#9733; &#9734;
+            </div>
+        </div>
+        <button class="edit-button">Edit Profile</button>              
+    </div>
+    <!-- Divider Line -->
+    <div class="profile-details" style="border-left: 1px solid black;">
+        <h3 class="section-title">Description</h3>
+        <div id="description-container">
+            <p id="description-text">We are a very good company and we would love to hire you 🫵 Join us as we pay you more for less.</p>
+            <textarea id="description-textarea" class="hidden" rows="4" cols="50"></textarea>
+        </div>
+        
+        <h3 class="section-title">Job Openings</h3>
+        <div class="job-openings">
+            {% if job_postings %}
+                {% for job in job_postings %}
+                    <div class="job-entry">
+                        <div class="posted-date">Posted on {{ job.created_at.strftime('%m/%d/%Y') }}</div>
+                        <h4>{{ job.job_title }}</h4>
+                        <div class="payment-info">
+                            Category: {{ job.job_category }} | 
+                            Status: {{ 'Open' if job.is_open else 'Closed' }}
+                        </div>
+                        <p>{{ job.indicator }}</p>
+                        <a href="{{ url_for('employermain.posting_details', job_id=job.job_id) }}" class="view-details">View Details</a>
+                    </div>
+                    <hr />
+                {% endfor %}
+            {% else %}
+                <p>No job postings available.</p>
+            {% endif %}
+        </div>        
+            
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const editButton = document.querySelector(".edit-button");
+        const descriptionText = document.getElementById("description-text");
+        const descriptionTextarea = document.getElementById("description-textarea");
+        let isEditing = false;
+
+        editButton.addEventListener("click", function () {
+            if (!isEditing) {
+                // Switch to edit mode
+                descriptionText.classList.add("hidden");
+                descriptionTextarea.classList.remove("hidden");
+                descriptionTextarea.value = descriptionText.innerHTML.trim();
+                editButton.textContent = "Save Profile";
+            } else {
+                // Save changes and switch back to view mode
+                descriptionText.innerHTML = descriptionTextarea.value;
+                descriptionText.classList.remove("hidden");
+                descriptionTextarea.classList.add("hidden");
+                editButton.textContent = "Edit Profile";
+            }
+            isEditing = !isEditing; // Toggle the edit state
+        });
+    });
+</script>
+{% endblock %}
+

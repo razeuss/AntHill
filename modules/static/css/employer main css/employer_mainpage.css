@@ -1,0 +1,195 @@
+/* General Reset */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Body Styling */
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #ffffff;
+    color: #333;
+    text-align: center;
+    justify-content: center;
+}
+
+.arrow {
+    background-color: transparent;
+    height: 50px;
+
+}
+
+/* Header */
+
+.profile-menu {
+    position: relative;
+}
+
+.tooltip-inner {
+    text-align: left; /* Aligns tooltip text to the right */
+}
+
+.profile-menu button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #333;
+}
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: white;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 1px solid #ddd;
+    z-index: 10;
+}
+
+.dropdown-content a {
+    display: block;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #333;
+}
+
+.dropdown-content a:hover {
+    background-color: #f4f4f4;
+}
+/* Profile Menu */
+.profile-menu {
+    position: relative;
+}
+
+/* Main Content */
+.main-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.main-content h1 {
+    font-size: 30px;
+    color: #8b0000;
+}
+
+.main-content h2 {
+    font-size: 20px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+/* Cards Section */
+.cards {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    border: 2px dashed #bfbcbc;
+    border-radius: 10px;
+    padding: 20px;
+    height: 170px;
+}
+
+
+.card p {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.card button {
+    padding: 5px 15px;
+    border: 2px solid #8b0000;
+    background-color: #fff;
+    color: #8b0000;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.card button:hover {
+    background-color: #8b0000;
+    color: #fff;
+}
+
+/* Job Controls */
+.job-controls {
+    display: flex;
+    flex-direction: column;
+}
+
+.job-controls input[type="text"] {
+    padding: 10px;
+    width: 400px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    padding-left: 40px;
+    background-image: url('https://cdn-icons-png.flaticon.com/512/622/622669.png');
+    background-size: 20px;
+    background-repeat: no-repeat;
+    background-position: 10px center;
+}
+
+.job-controls select {
+    padding: 5px;
+    border-radius: 3px;
+    border: 1px solid #8b0000;
+    color: #8b0000;
+    font-size: 14px;
+}
+
+.job-controls label {
+    color: #8b0000;
+    font-size: 14px;
+    margin-right: 5px;
+}
+
+.job-postings .job-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.job-postings-wrapper {
+    display: flex;
+    transition: transform 0.3s ease;
+    gap: 20px;
+}
+
+.job-card:hover {
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.4);
+}
+
+.job-card {
+    border: none;
+    border-radius: 8px;
+    flex: 0 0 271px; 
+    text-align: left;
+    box-shadow: 0 0 11px rgba(0, 0, 0, 0.2);
+    transition: box-shadow 0.3s;
+}
+
+.job-card p {
+    font-size: 14px;
+    color: #666;
+}
+
+.job-status {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+
+.slightly_bold {
+    font-weight: 500;
+}
+
+.text-truncate {          
+    overflow: hidden;              
+    text-overflow: ellipsis;       
+    width: 18ch;                  
+}

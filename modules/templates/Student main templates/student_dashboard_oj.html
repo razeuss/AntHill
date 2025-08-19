@@ -1,0 +1,512 @@
+{% extends "baseStudent.html" %}
+
+{% block title %}Student Main Page{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS styles from above */
+    html, body {
+        overflow: hidden;
+    }
+    body {
+        overflow-y: auto;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    body::-webkit-scrollbar {
+        display: none;
+    }
+</style>    
+<main class="main-content container d-flex flex-column align-items-center mt-5  your-scrollable-element">
+
+    <!-- Welcome Section -->
+    <div style="width: 100%; max-width: 1130px;" class="mb-4">
+        <h1 class="text-start mb-0">
+            <span style="color: #080808;">Welcome back to AntHill,</span>
+            <span style="color: #8b0000;">
+                {% for details in user %}
+                    {{ details['student_name'].split(' ')[0][0] + details['student_name'].split(' ')[0][1:].lower() + '!' }}
+                {% endfor %}
+            </span>
+        </h1>
+        <p class="text-start" style="font-size: 20px;">Browse one of our many jobs below</p>
+    </div>
+    
+    <!-- Centered Search Bar -->
+    <div class="mb-4" style="position: relative; max-width: 1130px;">
+        <input 
+            type="text" 
+            id="studentSearch" 
+            class="form-control" 
+            placeholder="Search for jobs..." 
+            oninput="handleInput(this.value)" 
+            onkeydown="handleKeyDown(event)" 
+        />
+        <ul 
+            id="autocompleteDropdown" 
+            class="list-group" 
+            style="
+                position: absolute; 
+                top: 100%; 
+                left: 0; 
+                background: white; 
+                display: none; 
+                border: 1px solid #ccc; 
+                max-height: 200px; 
+                overflow-y: auto;
+                width: 1130px;
+                text-align: left;
+            "
+        ></ul>
+    </div>
+
+    <!-- Centered Tabs for Jobs -->
+    <div class=" row justify-content-center gx-3" style="width: 100%; max-width: 1400px; font-size: 12px; font-weight: 500;">
+        <button id="oj_button" class="tab-buttons col-md-5 py-2 text-center active" onclick="showOpenJobs()">OPEN JOBS</button>
+        <button id="p_button" class="tab-buttons col-md-5 py-2 text-center" onclick="showPendingApproval()">PENDING APPROVAL</button>
+        <button id="jh_button" class="tab-buttons col-md-5 py-2 text-center" onclick="showPendingApproval()">HISTORY</button>
+    </div>
+
+ 
+    <div id="open_jobs" style="display: block;">
+        <div class="mb-1 row justify-content-start gx-3" style="margin-left: 1px; width: 1128px; font-size: 12px; font-weight: 500; background-color: #f5f5f5;">
+            <button id="recommended_tab" class="tab2 col-md-5 py-2 text-center active" onclick="showRecommended()">RECOMMENDED</button>
+            <button id="job_offers_tab" class="tab2 col-md-5 py-2 text-center position-relative" onclick="showJobOffers()">
+                JOB OFFERS
+                {% if invites %}
+                    <span class="badge bg-danger position-absolute" style="top: 12%; right: 20%; border-radius: 50%; padding: 3px 6px; font-size: 9px; color: white;">
+                        {{ invites|length }}
+                    </span>
+                {% endif %}
+
+            </button>            
+        </div>        
+
+        <div id="recommended_jobs" style="display: block;">
+            <div class="d-flex flex-column text-start align-items-center your-scrollable-element" 
+                style="width: 1130px; overflow-y: auto; max-height: 560px;">
+                {% if postings %}
+                {% for job in postings %}
+                <div class="d-flex justify-content-between align-items-start p-4" 
+                    style="width: 1130px; background: #fff; border-bottom: 1px solid #d3d3d3;">
+                    <!-- Left Section: Job Info -->
+                    <div style="flex: 1;">
+                        <p class="text-muted mb-1" style="font-size: 12px;">Posted on {{ job['created_at'].strftime('%d/%m/%Y') }}</p>
+                        <h5 style="font-size: 20px; font-weight: 500; color: #000;">{{ job['job_title'] }}</h5>
+                        <p class="text-muted mb-3" style="font-size: 14px;">
+                            Payment: ₱{{ job['payment_amount'] }} | {{ job['job_category'] }} | Date: {{ job['exact_date'] }}
+                        </p>
+                        <p class="text-muted mb-3" style="font-size: 14px;">{{ job['description'][:120] }}...</p>
+                        <div class="skills mb-2">
+                            {% if job['skills'] %}
+                                {% for skill in job['skills'].split(', ') %}
+                                <span class="mr-2" style="color: gray">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No skills specified</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button 
+                        style="background-color: white; color: #7A0019; width: 100px;" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#viewdetails_oj"
+                        onclick="populateModal(this)"
+                        data-job-title="{{ job['job_title'] }}"
+                        data-created-at="{{  job['created_at'].strftime('%d/%m/%Y') }}"
+                        data-payment="₱{{  job['payment_amount'] }}"
+                        data-job-category="{{  job['job_category'] }}"
+                        data-exact-date="{{  job['exact_date'] }}"
+                        data-description="{{  job['description'] }}"
+                        data-job-time="{{  job['start_time'] }} - {{  job['end_time'] }}"
+                        data-skills="{{  job['skills'] }}"
+                        data-ratings="{{  job['average_score'] }}"
+                        data-companyname="{{  job['company_name'] }}"
+                    >
+                        View Details
+                    </button>
+
+                    {% if job['application_status'] == 'Not Applied' %}
+                    <div class="modal_button text-center d-flex justify-content-end ms-2" style="width: 100px;">
+                        <form method="POST" action="/apply">
+                            <input type="hidden" name="job_id" value="{{ job['job_id'] }}">
+                            <button type="submit" class="applicants_view py-1" style="font-size: 12px; font-weight: 500; height: 40px; width: 100px;">
+                                Apply
+                            </button>
+                        </form>
+                    </div>
+                    {% elif job['application_status'] == 'Rejected' %}
+                    <div class="modal_button text-center d-flex justify-content-end ms-2" style="width: 100px;">
+                        <button type="submit" class="applicants_view py-1" style="font-size: 12px; font-weight: 500; height: 40px; width: 100px; border-color: #d3d3d3; background-color: #d3d3d3;">
+                         Apply
+                        </button>
+                    </div>
+                    {% elif job['application_status'] == 'Pending' %}
+                    <div class="modal_button text-center d-flex justify-content-end ms-2" style="width: 100px;">
+                        <button type="submit" class="applicants_view py-1" style="font-size: 12px; font-weight: 500; height: 40px; width: 100px; border-color: #f2c94c; background-color: #f2c94c;">
+                         Pending
+                        </button>
+                    </div>
+                    {% endif %}
+                    
+                   
+
+                </div>
+                {% endfor %}
+                {% else %}
+                  <p class="mt-5">No job postings were posted.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="job_offers" style="display: none;">
+            <div class="d-flex flex-column text-start align-items-center your-scrollable-element" 
+                style="width: 1130px; overflow-y: auto; max-height: 560px;">
+                {% if invites %}
+                {% for job in invites %}
+                <div class="d-flex justify-content-between align-items-start p-4" 
+                    style="width: 1130px; background: #fff; border-bottom: 1px solid #d3d3d3;">
+                    <!-- Left Section: Job Info -->
+                    <div style="flex: 1;">
+                        <p class="text-muted mb-1" style="font-size: 12px;">Posted on {{ job['created_at'].strftime('%d/%m/%Y') }}</p>
+                        <h5 style="font-size: 20px; font-weight: 500; color: #000;">{{ job['job_title'] }}</h5>
+                        <p class="text-muted mb-3" style="font-size: 14px;">
+                            Payment: ₱{{ job['payment_amount'] }} | {{ job['job_category'] }} | Date: {{ job['exact_date'] }}
+                        </p>
+                        <p class="text-muted mb-3" style="font-size: 14px;">{{ job['description'][:120] }}...</p>
+                        <div class="skills mb-2">
+                            {% if job['skills'] %}
+                                {% for skill in job['skills'].split(', ') %}
+                                <span class="mr-2" style="color: gray">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <span class="text-muted">No skills specified</span>
+                            {% endif %}
+                        </div>
+                    </div>
+        
+                    <button 
+                        style="background-color: white; color: #7A0019; width: 100px;" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#viewdetails_oj"
+                        onclick="populateModal(this)"
+                        data-job-title="{{ job['job_title'] }}"
+                        data-created-at="{{  job['created_at'].strftime('%d/%m/%Y') }}"
+                        data-payment="₱{{  job['payment_amount'] }}"
+                        data-job-category="{{  job['job_category'] }}"
+                        data-exact-date="{{  job['exact_date'] }}"
+                        data-description="{{  job['description'] }}"
+                        data-job-time="{{  job['start_time'] }} - {{  job['end_time'] }}"
+                        data-skills="{{  job['skills'] }}"
+                        data-companyname="{{  job['company_name'] }}"
+                    >
+                        View Details
+                    </button>
+                    <div class="modal_button text-center d-flex justify-content-end ms-2" style="width: 100px;">
+                        <form method="POST" action="/reject_invite">
+                            <input type="hidden" name="job_id" value="{{ job['job_id'] }}">
+                            <button type="submit" class="applicants_view py-1" style="font-size: 12px; font-weight: 500; height: 40px; width: 100px;">
+                                Reject
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="modal_button text-center d-flex justify-content-end ms-2" style="width: 100px;">
+                        <form method="POST" action="/apply">
+                            <input type="hidden" name="job_id" value="{{ job['job_id'] }}">
+                            <button type="submit" class="applicants_view py-1" style="font-size: 12px; font-weight: 500; height: 40px; width: 100px;">
+                                Accept
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+                {% endfor %}
+                {% else %}
+                  <p class="mt-5">No one has invited you yet.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+    
+    <div id="pending_approval" style="display: none;">
+        <div class="d-flex flex-column text-start align-items-center your-scrollable-element mt-3" style="width: 1130px; overflow-y: auto; max-height: 560px;">
+            {% if applied %}
+            {% for postings in applied %}
+            <div class="d-flex justify-content-between align-items-start p-4" style="width: 1130px; background: #fff; border-bottom: 1px solid #d3d3d3;">
+                <!-- Job Details -->
+                <div style="flex: 1;">
+                    <p class="text-muted mb-1" style="font-size: 12px;">Posted on {{ postings['created_at'].strftime('%d/%m/%Y') }}</p>
+                    <h5 style="font-size: 20px; font-weight: 500; color: #000;">{{ postings['job_title'] }}</h5>
+                    <p class="text-muted mb-3" style="font-size: 14px;">Payment: ₱{{ postings['payment_amount'] }} | {{ postings['job_category'] }} | Date: {{ postings['exact_date'] }}</p>
+                    <p class="text-muted mb-3" style="font-size: 14px;">{{ postings['description'][:120] }}...</p>
+                    <div class="skills mb-2">
+                        {% if postings['skills'] %}
+                            {% for skill in postings['skills'].split(', ') %}
+                            <span class="mr-2" style="color: gray;">{{ skill }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No skills specified</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <button 
+                    style="background-color: white; color: #7A0019; width: 100px;" 
+                    data-bs-toggle="modal" 
+                    data-bs-target="#viewdetails_oj"
+                    onclick="populateModal(this)"
+                    data-job-title="{{ postings['job_title'] }}"
+                    data-created-at="{{  postings['created_at'].strftime('%d/%m/%Y') }}"
+                    data-payment="₱{{  postings['payment_amount'] }}"
+                    data-job-category="{{  postings['job_category'] }}"
+                    data-exact-date="{{  postings['exact_date'] }}"
+                    data-description="{{  postings['description'] }}"
+                    data-job-time="{{  postings['start_time'] }} - {{  postings['end_time'] }}"
+                    data-skills="{{  postings['skills'] }}"
+                    data-companyname="{{   postings['company_name'] }}"
+                >
+                    View Details
+                </button>
+
+                <form method="POST" action="{{ url_for('studentmain.cancel_application') }}">
+                    <input type="hidden" name="job_id" value="{{ postings['job_id'] }}">
+                    <button type="submit" class="vbutt" style="background-color: #7A0019; color: white; width: 150px; margin-left: 5px;">
+                        Cancel Application
+                    </button>
+                </form>                
+                
+            </div>
+            {% endfor %}
+            {% else %}
+                  <p class="mt-5">You have not applied for a job yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="job_history" style="display: none;">
+        <div class="d-flex flex-column text-start align-items-center your-scrollable-element mt-3" style="width: 1130px; overflow-y: auto; max-height: 560px;">
+            {% if job_history %}
+            {% for postings in job_history %}
+            <div class="d-flex justify-content-between align-items-start p-4" style="width: 1130px; background: #fff; border-bottom: 1px solid #d3d3d3;">
+                <!-- Job History Details -->
+                <div style="flex: 1;">
+                    <p class="text-muted mb-1" style="font-size: 12px;">Posted on {{ postings['created_at'].strftime('%d/%m/%Y') }}</p>
+                    <h5 style="font-size: 20px; font-weight: 500; color: #000;">{{ postings['job_title'] }}</h5>
+                    <p class="text-muted mb-3" style="font-size: 14px;">Payment: ₱{{ postings['payment_amount'] }} | {{ postings['job_category'] }} | Date: {{ postings['exact_date'] }}</p>
+                    <p class="text-muted mb-3" style="font-size: 14px;">{{ postings['description'][:120] }}...</p>
+                    <div class="skills mb-2">
+                        {% if postings['skills'] %}
+                            {% for skill in postings['skills'].split(', ') %}
+                            <span class="mr-2" style="color: gray;">{{ skill }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">No skills specified</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if postings['application_status'] == 'Completed' %}
+                <p class="text-success" style="font-size: 12px; margin-top: 10px; margin-right: 10px;">Job completed</p>
+                {% elif postings['application_status'] == 'Rejected' %}
+                <p class="text-danger" style="font-size: 12px; margin-top: 10px; margin-right: 10px;">Your application was declined</p>
+                {% endif %}
+
+                <div style="text-align: center;">
+                    <button 
+                        style="background-color: white; color: #7A0019; width: 100px;" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#viewdetails_oj"
+                        onclick="populateModal(this)"
+                        data-job-title="{{ postings['job_title'] }}"
+                        data-created-at="{{ postings['created_at'].strftime('%d/%m/%Y') }}"
+                        data-payment="₱{{ postings['payment_amount'] }}"
+                        data-job-category="{{ postings['job_category'] }}"
+                        data-description="{{ postings['description'] }}"
+                        data-job-time="{{ postings['start_time'] }} - {{ postings['end_time'] }}"
+                        data-skills="{{ postings['skills'] }}"
+                        data-companyname="{{  postings['company_name'] }}"
+                    >
+                        View Details
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p class="mt-5">Job history empty.</p>
+            {% endif %}
+        </div>
+    </div>    
+    
+    {% include 'Student main templates/student_dashboard_oj2.html' %}
+    {% include 'Student main templates/student_dashboard_p.html' %}
+    
+    
+   
+    
+
+</main>
+<script>
+    function populateModal(button) {
+        // Extract data attributes from the button
+        const title = button.getAttribute('data-job-title');
+        const createdAt = button.getAttribute('data-created-at');
+        const payment = button.getAttribute('data-payment');
+        const category = button.getAttribute('data-job-category');
+        const exactDate = button.getAttribute('data-exact-date');
+        const description = button.getAttribute('data-description');
+        const jobTime = button.getAttribute('data-job-time');
+        const skills = button.getAttribute('data-skills') || 'No skills specified';
+        const company = button.getAttribute('data-companyname');
+    
+        // Populate modal content
+        document.querySelector('.modal-body .title').textContent = title || 'N/A';
+        document.querySelector('.modal-body .posted_on').textContent = `Posted on ${createdAt}`;
+        document.querySelector('.modal-body .job-category').textContent = category;
+        document.querySelector('.modal-body .job-payment').textContent = payment;
+        document.querySelector('.modal-body .job-date').textContent = exactDate;
+        document.querySelector('.modal-body .job-time').textContent = jobTime;
+        document.querySelector('.modal-body .company_name').textContent = company;
+        document.querySelector('.modal-body .job-description').textContent = description || 'No description available';
+        console.log('Job Description:', description);
+        
+        const skillsContainer = document.querySelector('.modal-body #student_skills');
+        skillsContainer.innerHTML = skills
+            .split(', ')
+            .map(skill => `<span>${skill}</span>`)
+            .join(' ');
+
+    }
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        
+        const buttons = document.querySelectorAll(".tab-buttons");
+        const openJobsSection = document.getElementById("open_jobs");
+        const pendingApprovalSection = document.getElementById("pending_approval");
+        const jobHistorySection = document.getElementById("job_history");
+
+      
+        buttons.forEach((button) => button.classList.remove("active"));
+        buttons[0].classList.add("active");
+        openJobsSection.style.display = "block";
+        pendingApprovalSection.style.display = "none";
+        jobHistorySection.style.display = "none";
+
+       
+        buttons.forEach((button) => {
+            button.addEventListener("click", function () {
+                
+                buttons.forEach((btn) => btn.classList.remove("active"));
+                openJobsSection.style.display = "none";
+                pendingApprovalSection.style.display = "none";
+                jobHistorySection.style.display = "none";
+
+                
+                this.classList.add("active");
+                if (this.id === "oj_button") {
+                    openJobsSection.style.display = "block";
+                } else if (this.id === "p_button") {
+                    pendingApprovalSection.style.display = "block";
+                } else if (this.id === "jh_button") {
+                    jobHistorySection.style.display = "block";
+                }
+            });
+        });
+    });
+
+    
+</script>
+<script>
+    let debounceTimeout = null;
+
+    function handleInput(query) {
+        clearTimeout(debounceTimeout);
+    
+        const dropdown = document.getElementById("autocompleteDropdown");
+    
+        
+        if (query.trim().length === 0) {
+            dropdown.style.display = "none";
+            return;
+        }
+    
+        
+        debounceTimeout = setTimeout(() => fetchSuggestions(query), 300);
+    }
+    
+    async function fetchSuggestions(query) {
+        try {
+            const response = await fetch(`/api/job-suggestions?query=${encodeURIComponent(query)}`);
+            const suggestions = await response.json();
+    
+            const dropdown = document.getElementById("autocompleteDropdown");
+    
+           
+            if (suggestions.length === 0) {
+                dropdown.style.display = "none";
+                return;
+            }
+    
+            
+            dropdown.innerHTML = suggestions
+                .map(suggestion => `<li onclick="selectSuggestion('${suggestion}')">${suggestion}</li>`)
+                .join('');
+            dropdown.style.display = "block";
+        } catch (error) {
+            console.error("Error fetching suggestions:", error);
+        }
+    }
+    
+    function selectSuggestion(suggestion) {
+        const input = document.getElementById("studentSearch");
+        input.value = suggestion;
+    
+        const dropdown = document.getElementById("autocompleteDropdown");
+        dropdown.style.display = "none";
+    
+        
+        window.location.href = `/search?query=${encodeURIComponent(suggestion)}`;
+    }
+    
+    function handleKeyDown(event) {
+        const query = document.getElementById("studentSearch").value.trim();
+        const dropdown = document.getElementById("autocompleteDropdown");
+    
+        if (event.key === "Enter" && query.length > 0) {
+            dropdown.style.display = "none"; 
+            window.location.href = `/search?query=${encodeURIComponent(query)}`;
+        }
+    }
+
+    function showRecommended() {
+        const recommendedTab = document.getElementById("recommended_tab");
+        const jobOffersTab = document.getElementById("job_offers_tab");
+        const recommendedSection = document.getElementById("recommended_jobs");
+        const jobOffersSection = document.getElementById("job_offers");
+    
+        recommendedTab.classList.add("active");
+        jobOffersTab.classList.remove("active");
+        recommendedSection.style.display = "block";
+        jobOffersSection.style.display = "none";
+    }
+    
+    function showJobOffers() {
+        const recommendedTab = document.getElementById("recommended_tab");
+        const jobOffersTab = document.getElementById("job_offers_tab");
+        const recommendedSection = document.getElementById("recommended_jobs");
+        const jobOffersSection = document.getElementById("job_offers");
+    
+        recommendedTab.classList.remove("active");
+        jobOffersTab.classList.add("active");
+        recommendedSection.style.display = "none";
+        jobOffersSection.style.display = "block";
+    }
+    
+    
+    </script>
+
+{% endblock %}

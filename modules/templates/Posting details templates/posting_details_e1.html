@@ -1,0 +1,52 @@
+{% extends "baseCompany.html" %}
+
+{% block title %}Edit Job Post{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Post create and details css/post-job.css') }}"> 
+{%endblock%}
+
+{% block content %}
+<main class="main-content container mt-5" style="padding-top: 80px;">
+    <div class="row d-flex justify-content-center gx-1">
+        <!-- Left Section -->
+        <div class="col-md-5">
+            <div class="mb-3 text-thinner" id="text">
+                <p>1/1&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit job post</p>
+            </div>
+            <div class="mb-3">
+                <h1>Job Post Title and <br> Description</h1>
+            </div>
+            <div class="mb-3">
+                <p class="text-thinner">This is your chance to make a lasting impression! Craft <br> a compelling job post that speaks to the right candidates.</p>       
+            </div>
+        </div>
+
+        <!-- Right Section -->
+        <div class="col-md-4">
+            <form method="POST" action="">
+                <div class="mb-3">
+                    <label for="jobTitle" class="form-label">Job Post Title</label>
+                    <input value="{{ job_details['job_title'] }}" type="text" id="jobTitle" name="title1" class="form-control" style="border: 2px solid #f0f0f0;" required>
+                </div>
+                <div class="mb-3">
+                    <p>Example titles:</p>
+                    <ul class="text-thin">
+                        <li>Web designer</li>
+                        <li>Virtual Assistant</li>
+                        <li>Cashier</li>
+                    </ul>  
+                </div>
+                <div class="mb-3">
+                    <label for="jobDescription" class="form-label">Job Description</label>
+                    <textarea id="jobDescription" name="description1" class="form-control" style="border: 2px solid #f0f0f0; resize: none;" rows="5" required>{{ job_details['description'] }}</textarea>
+                </div>
+                <div class="mb-3 text-center">
+                    <button style="width: 430px;" type="submit" class="btn btn-danger mt-2">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+{% endblock %}

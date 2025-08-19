@@ -1,0 +1,404 @@
+{% extends "baseCompany.html" %}
+
+{% block title %}Posting Details{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Post create and details css/posting_details.css') }}"> 
+{%endblock%}
+
+{% block content %} 
+    <main class="main-content container mt-3" style="padding-top: 80px;">
+        <div class="mb-5 row d-flex justify-content-center gx-1">
+            <button id="details_button" class="tab-buttons col-md-5 py-2" style="text-align: center; font-size: 12px; font-weight: 500;">JOB DETAILS</button>
+            <button id="applicants_button" class="tab-buttons col-md-5 py-2" style="text-align: center; font-size: 12px; font-weight: 500;">APPLICANTS</button>
+            <button id="invited_button" class="tab-buttons col-md-5 py-2" style="text-align: center; font-size: 12px; font-weight: 500;">INVITED STUDENTS</button>
+        </div>
+    
+        
+        <div id="job_details" style="display: block;">
+
+         <div class="mt-2 d-flex justify-content-center">
+            <div class="col-md-10">
+                <div style="height: 90px; border-bottom: 1px solid #d3d3d3;" class="mb-4" >
+                    <div class="mb-4 row gx-1">
+                        <div class="col-md-10 text-start" style="width: {% if not applicants %}770px{% else %}870px{% endif %};">
+                            <h1 class="job">{{ job_details['job_title'] }}</h1>
+                        </div>
+
+                        {% if not applicants %}
+                        <div 
+                            onclick="window.location.href = '/edit_job_title/{{ job_details['job_id'] }}'" 
+                            class="d-flex justify-content-center text-align-center gap-2 mt-2"  
+                            style="width: 100px; font-size: 16px; font-weight: 400; color: #7A0019; cursor: pointer;">
+                            <i class="fa-solid fa-pen-to-square" 
+                            style="margin-right: -2px; margin-top: 5px; font-size: 14px; color: #7A0019;"></i>
+                            Edit
+                        </div>
+                        {% endif %}
+        
+                        <div class="col-md-2 text-end">
+                            <div class="position-relative">
+                                <select id="jobCategory" class="form-control" style="border: 2px solid #f0f0f0; padding-left: 35px; height: 42px;" required>
+                                    <option value="isopen">{{ 'Open' if job_details['is_open'] else 'Closed' }}</option>
+                                </select>
+                                <i class="fas fa-caret-down" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: black;"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex col-md-10 text-start">
+                        <i class="fas fa-calendar-alt me-2" style="margin-top: -2px; color: gray; font-size: 15px;"></i>
+                        <div>
+                            <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                Posted on {{ job_details['created_at'].strftime('%d/%m/%Y') if job_details['created_at'] else 'N/A' }}
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+    
+    
+                <div class="col-md-10 mx-auto text-start justify-content-center " style="width: 100%; height: 150px; border-bottom: 1px solid #d3d3d3;">
+                    <p class="thin">
+                        {{ job_details['description'] }}
+                    </p>
+                </div>
+
+                {% if not applicants %}
+                <div 
+                    onclick="window.location.href = '/edit_job_schedule'"
+                    class="d-flex justify-content-center text-align-center gap-2 mt-2"  
+                    style="width: 100px; font-size: 16px; font-weight: 400; color: #7A0019; margin-left: 1000px; cursor: pointer;">
+                    <i class="fa-solid fa-pen-to-square" 
+                    style="margin-right: -2px; margin-top: 5px; font-size: 14px; color: #7A0019;"></i>
+                    Edit
+                </div>
+                {% endif %}
+    
+    
+                <div class="row col-md-11 mx-auto  text-start justify-content-center {% if not applicants %}mt-4{% else %}mt-5{% endif %}" style="width: 100%; height: 100px; border-bottom: 1px solid #d3d3d3; gap: 80px;">
+                    <div class="d-flex justify-content-center details"  style="width: 150px;">
+                        <i class="bi bi-briefcase me-3" style="margin-top: -2px; color: black; font-size: 30px;"></i>
+                        <div>
+                            <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                {{ job_details['job_category'] }}
+                            </p>
+                            <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                Job category
+                            </p>
+                        </div>
+                    </div>
+    
+                    <div class="d-flex justify-content-center details"  style="width: 150px;">
+                        <i class="bi bi-credit-card me-3" style="margin-top: -1px; color: black; font-size: 30px;"></i>
+                        <div>
+                            <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                ₱{{ job_details['payment_amount'] }}
+                            </p>
+                            <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                payment
+                            </p>
+                        </div>
+                    </div>
+    
+                    <div class="d-flex justify-content-center details"  style="width: 150px;">
+                        <i class="bi bi-calendar me-3" style="margin-top: 0px; color: black; font-size: 28px;"></i>
+                        <div>
+                            <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                {% if job_details['exact_date'] %}
+                                    {{ job_details['exact_date'] }}
+                                {% elif job_details['days_of_weeks'] %}
+                                    {{ job_details['days_of_weeks'] }}
+                                {% elif job_details['start_date'] and job_details['end_date'] %}
+                                    {{ job_details['start_date'] }} - {{ job_details['end_date'] }}
+                                {% else %}
+                                    <em>No schedule provided</em>
+                                {% endif %}
+                            </p>                                                    
+                            <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                Job date
+                            </p>
+                        </div>
+                    </div>
+    
+                    <div class="d-flex justify-content-center details"  style="width: 250px;">
+                        <i class="bi bi-clock  me-3" style="margin-top: 0px; color: black; font-size: 29px;"></i>
+                        <div>
+                            <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                {{ job_details['start_time'] }} - {{ job_details['end_time'] }}
+                            </p>
+                            <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                Job time
+                            </p>
+                        </div>
+                    </div>
+                </div>
+    
+    
+                <div class="col-md-10 text-start mt-4">
+                    <div class="row justify-content-between"  style="width:1110px;">
+                        <p style="width:770px; font-size: 16px; font-weight: 500">Skills needed</p>
+
+                        {% if not applicants %}
+                        <div 
+                            onclick="window.location.href = '/edit_skills'"
+                            class="d-flex justify-content-center text-align-center gap-2 mt-2"  
+                            style="width: 100px; font-size: 16px; font-weight: 400; color: #7A0019; cursor: pointer;">
+                            <i class="fa-solid fa-pen-to-square" 
+                            style="margin-right: -2px; margin-top: 5px; font-size: 14px; color: #7A0019;"></i>
+                            Edit
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    {% for skill in job_details['skills'].split(',') %}
+                    <div class="tag-p me-1">
+                        {{ skill }}
+                    </div>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+          </div>
+        </div>
+    
+        
+        <div id="applicants" style="display: none;">
+          <div class="mt-2 d-flex justify-content-center">
+            <div class="col-md-10">
+    
+                <div class="col-md-10 text-start mb-3">
+                    <h1 class="job">Applying for "{{ job_details['job_title'] }}"</h1>
+                </div>
+                
+                {% if applicants %}
+                {% for applicant in applicants %}
+                <div style="width: 100%; height: 220px; border-bottom: 1px solid #d3d3d3; {% if applicant['application_status'] == 'Rejected' %}background-color: #f8f8f8;{% endif %}" 
+                 onmouseover="this.style.backgroundColor='#f0f0f0'; {% if applicant['application_status'] == 'Rejected' %}this.style.backgroundColor='#f0f0f0';{% endif %}"
+                 onmouseout="this.style.backgroundColor=''; {% if applicant['application_status'] == 'Rejected' %}this.style.backgroundColor='#f7f7f7';{% endif %}">
+
+                    <div class="mb-2 row d-flex justify-content-start gx-1" style="padding-top: 20px;">
+    
+                        <div class="d-flex justify-content-start" onclick="window.location.href='/student/profile'" style="width: 24.5%; padding-left: 20px; cursor: pointer; {% if applicant['application_status'] == 'Rejected' %}width: 77.5%;{% endif %}">
+                            <i class="fas fa-user-circle me-3" style="margin-top: 5px; color: black; font-size: 35px;"></i>
+                            <div>
+                                <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                    {{ applicant['applicant_name'] }}
+                                </p>
+                                <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                    {{ applicant['course'] }}
+                                </p>
+                            </div>
+                        </div>
+
+                        {% if applicant['status'] == 'Accepted' %}
+                        <p style="width: 6%; font-size: 12px; margin-right: 10px; font-weight: 500; 
+                        color: #32CD32; border: 1px solid #32CD32; border-radius: 5px; 
+                        background-color: #f0fff0; text-align: center; height: 25.59px; padding-top: 2px;">
+                            Invited
+                        </p>
+                        {% endif %}
+
+                        <p style="width: 28.2%;">
+                        
+                        </p>
+        
+                        <p class="ratings py-1 mx-1" style="display: flex; justify-content: center; align-items: center; text-align: center; font-size: 12px; font-weight: 500; height: 30px; width: 19%;
+                        {% if applicant['application_status'] == 'Rejected' %}background-color: transparent; border: none; justify-content: end;{% endif %}">
+                            {% if applicant['application_status'] == 'Rejected' %}
+                                Application rejected
+                            {% else %}
+                                Rated 4 out of 5
+                            {% endif %}
+                        </p>
+                        
+    
+                        <button type="button" class="applicants col-md-5 py-1 mx-1" 
+                                style="text-align: center; font-size: 12px; font-weight: 500; height: 30px; width: 9%; {% if applicant['application_status'] == 'Rejected' %}display: none;{% endif %}"
+                                onclick="showConfirmationModal('reject', '{{ applicant['application_id'] }}')">
+                         Reject
+                        </button>
+                        
+                       
+                        <button type="button" class="applicants_view col-md-5 py-1 mx-1" 
+                                style="text-align: center; font-size: 12px; cursor: pointer; font-weight: 500; height: 30px; width: 9%; {% if applicant['application_status'] == 'Rejected' %}display: none;{% endif %}"
+                                onclick="showConfirmationModal('hire', '{{ applicant['application_id'] }}')">
+                            Hire
+                        </button>
+                        
+                        
+    
+                    </div>
+    
+                   
+                    <div class="ms-3">
+                        {% if applicant['skills'] %}
+                            {% for skill in applicant['skills'].split(', ') %}
+                                <div class="tag-s me-1 mb-3">
+                                     {{ skill }}
+                                 </div>
+                            {% endfor %}
+
+                            {% endif %} 
+                    </div>
+                      
+    
+                    <div class="col-md-10 mx-auto text-start mt-3" style="width: 100%; padding-left: 20px;">
+                        <p class="thin pb-2">
+                            {% if applicant['message']  %}
+                            {{ applicant['message'] }}
+                            {% else %}
+                                No application message.
+                            {% endif %}
+
+                        </p>
+                    </div>
+                
+                </div>
+                {% endfor %}
+                {% else %}
+                <p>No applicants for this job yet.</p>
+                {% endif %}
+    
+            </div>
+          </div>
+    
+        </div>
+
+        <div id="invited" style="display: none;">
+            <div class="mt-2 d-flex justify-content-center">
+                <div class="col-md-10">
+      
+                  <div class="col-md-10 text-start mb-3">
+                      <h1 class="job">Invited for "{{ job_details['job_title'] }}"</h1>
+                  </div>
+                  
+                  {% if invited %}
+                  {% for invited_stud in invited %}
+                      {% if invited_stud['status'] == 'Pending' %}
+                          <div style="width: 100%; height: 220px; border-bottom: 1px solid #d3d3d3; padding-left: 20px;" onmouseover="this.style.backgroundColor='#f0f0f0';" onmouseout="this.style.backgroundColor='';">
+                              <div class="mb-2 row d-flex justify-content-start gx-1" style="padding-top: 20px;">
+                                  <div class="d-flex justify-content-start" onclick="window.location.href='/student/profile'" style="width: 57.5%; cursor: pointer;">
+                                      <i class="fas fa-user-circle me-3" style="margin-top: 5px; color: black; font-size: 35px;"></i>
+                                      <div>
+                                          <p class="mb-0 slightly_bold" style="font-size: 16px;">
+                                              {{ invited_stud['student_name'] }}
+                                          </p>
+                                          <p class="text-muted" style="font-size: 12px; margin-top: -3px;">
+                                              {{ invited_stud['course'] }}
+                                          </p>
+                                      </div>
+                                  </div>
+              
+                                  <p class="ratings py-1 mx-1" style="display: flex; justify-content: center; align-items: center; text-align: center; font-size: 12px; font-weight: 500; height: 30px; width: 19%;">
+                                      Rated 4 out of 5
+                                  </p>
+              
+                                  <button type="button" 
+                                        class="applicants_view col-md-5 py-1 mx-1" 
+                                        style="text-align: center; font-size: 12px; font-weight: 500; height: 30px; width: 18%; cursor: pointer;"
+                                        onclick="showConfirmationModal('cancel_invite', '{{ invited_stud['invitation_id'] }}')">
+                                        Cancel Invitation
+                                   </button>
+
+                              </div>
+              
+                              
+                              {% if invited_stud['skills'] %}
+                                  {% for skill in invited_stud['skills'].split(', ') %}
+                                      <div class="tag-s me-1 mb-3">
+                                          {{ skill }}
+                                      </div>
+                                  {% endfor %}
+                              {% endif %}
+              
+                             
+                              <p class="description text-start mb-4 ms-1" style="font-size: 16px; color: #333;">
+                                  No description provided.
+                              </p>
+                          </div>
+                      {% endif %}
+                  {% endfor %}
+              {% else %}
+                  <p>No one is invited for this job yet.</p>
+              {% endif %}
+              
+      
+                </div>
+            </div>
+      
+        </div>
+    
+        <div class="modal fade" id="confirmationModal" tabindex="-1" aria-labelledby="confirmationModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h5 class="modal-title" id="confirmationModalLabel">Confirm Action</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="confirmationMessage">
+                  Are you sure you want to proceed with this action? This action cannot be undone.
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="text-center align-items-center" style="display: flex; justify-content: center; 
+                  border: 2px solid #7A0019; background-color: white; color:  #7A0019; cursor: pointer; border-radius: 5px; height: 40px;" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="text-center align-items-center" style="display: flex; justify-content: center; 
+                  border: 2px solid #7A0019; background-color: #7A0019; border-radius: 5px; height: 40px; cursor: pointer;" id="confirmActionButton">Confirm</button>
+                </div>
+              </div>
+            </div>
+        </div>
+    
+    </main>
+    <script>
+        function submitHireForm(url) {
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = url;
+    
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            let action = null;
+            let applicantId = null;
+        
+            function showConfirmationModal(actionType, applicantIdValue) {
+                action = actionType;
+                applicantId = applicantIdValue;
+    
+                const confirmationMessage = document.getElementById('confirmationMessage');
+                if (action === 'hire') {
+                    confirmationMessage.textContent = "Are you sure to hire this applicant? This action can't be undone.";
+                } else if (action === 'reject') {
+                    confirmationMessage.textContent = "Are you sure to reject this applicant? This action can't be undone.";
+                } else if (action === 'cancel_invite'){
+                    confirmationMessage.textContent = "Are you sure to cancel your invitation? This action can't be undone.";
+                }
+    
+                $('#confirmationModal').modal('show');
+            }
+        
+            document.getElementById('confirmActionButton').addEventListener('click', function () {
+                if (action && applicantId) {
+                    let url = '';
+                    if (action === 'hire') {
+                        url = "{{ url_for('employermain.hire_applicant', application_id=0) }}".replace('/0', '/' + applicantId);
+                    } else if (action === 'reject') {
+                        url = "{{ url_for('employermain.reject_applicant', application_id=0) }}".replace('/0', '/' + applicantId);
+                    } else if (action === 'cancel_invite'){
+                        url = "{{ url_for('employermain.cancel_invite', invitation_id=0) }}".replace('/0', '/' + applicantId);
+                    }
+        
+                    submitHireForm(url); 
+                }
+            });
+        
+            window.showConfirmationModal = showConfirmationModal; 
+        });
+    </script>
+    {% endblock %}

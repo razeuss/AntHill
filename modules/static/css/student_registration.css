@@ -1,0 +1,215 @@
+/* Color Variables */
+:root {
+    --primary-color: #7A0019;
+    --white: white;
+    --light-gray: #f0f0f0;
+    --dark-gray: #676767;
+    --text-gray: #181818;
+    --border-gray: #AFAFAF;
+}
+
+/* Global Styles */
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Header */
+header {
+    background-color: var(--primary-color);
+    height: 88px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+}
+
+header .create-account {
+    position: absolute;
+    top: 36px;
+    width: 245px;
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 18px;
+    color: var(--white);
+}
+
+/* Buttons */
+.continue-btn {
+    background-color: var(--primary-color);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    padding: 12px 24px;
+    width: 60%;
+    margin: 80px auto;
+    display: block;
+}
+
+.continue-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Form Controls */
+.form-control {
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 8px;
+}
+
+input[readonly] {
+    background-color: #f8f9fa;
+    cursor: not-allowed;
+}
+
+/* Skill Buttons */
+button.skill-button, 
+button.selected-skill-button {
+    background-color: transparent;
+    color: var(--dark-gray);
+    padding: 5px 20px;
+    border-radius: 10px;
+    margin: 0.25rem;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background-color 0.2s, color 0.2s, border 0.2s;
+    border: 1px solid var(--border-gray);
+}
+
+button.skill-button:hover, 
+button.selected-skill-button:hover {
+    background-color: var(--primary-color);
+    color: var(--white);
+    border: none;
+}
+
+.skill-container, 
+.selected-skill-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 0.5rem;
+}
+
+/* Day Availability Styles */
+.day-selection {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 4px;
+}
+
+.day-checkbox-container {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    position: relative;
+    margin-top: 10px;
+}
+
+.day-checkbox {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.hidden-checkbox {
+    display: none;
+}
+
+.custom-checkbox {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 1px solid black;
+    border-radius: 4px;
+    margin-right: 10px;
+    cursor: pointer;
+}
+
+.hidden-checkbox:checked + .custom-checkbox {
+    background-color: var(--primary-color);
+    border: none;
+    position: relative;
+}
+
+.hidden-checkbox:checked + .custom-checkbox::after {
+    content: '✓';
+    color: var(--white);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.day-label {
+    color: var(--text-gray);
+    font-weight: 300;
+}
+
+.hidden-checkbox:checked ~ .day-label {
+    font-weight: bold;
+}
+
+.selected-times {
+    margin-left: 10px;
+    color: var(--primary-color);
+    font-size: 15px;
+}
+
+/* Time Slots */
+.time-slots {
+    margin-top: 10px;
+    padding-left: 28px;
+}
+
+.time-section {
+    color: #9A9A9A;
+    margin: 10px 0;
+}
+
+.am-slots, 
+.pm-slots {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+}
+
+.time-slot {
+    padding: 4px 8px;
+    margin: 5px;
+    font-size: 12px;
+    border: none; 
+    background-color: var(--light-gray);
+    color: var(--dark-gray);
+    cursor: pointer;
+    text-align: center;
+    border-radius: 4px;
+    font-weight: bold; 
+    font-family: 'Inter', sans-serif;
+}
+
+.time-slot.selected {
+    background-color: transparent; 
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+}
+
+/* Dropdown Icon */
+.dropdown-icon-container {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.dropdown-icon {
+    border: solid black;
+    border-width: 0 2px 2px 0;
+    display: inline-block;
+    padding: 6px;
+    transform: rotate(45deg);
+    cursor: pointer;
+}
+
+/* Utility */
+.hidden {
+    display: none;
+}

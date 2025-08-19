@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h2>FOR DEBUGGING PURPOSES ONLY Welcome, {{ name }}!</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h3>Personal Information</h3>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Name:</strong> {{ name }}</li>
+                            <li class="list-group-item"><strong>Email:</strong> {{ email }}</li>
+                            <li class="list-group-item"><strong>Phone:</strong> {{ phone }}</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h3>Academic Details</h3>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Course:</strong> {{ course }}</li>
+                            <li class="list-group-item"><strong>Year:</strong> {{ year }}</li>
+                            <li class="list-group-item"><strong>Job Category:</strong> {{ job_category }}</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <h3>Selected Skills</h3>
+                        <div class="badge-container">
+                            {% for skill in selected_skills %}
+                                <span class="badge bg-info me-2 mb-2">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h3>Availability</h3>
+                        {% for day, times in selected_availability.items() %}
+                            <div class="mb-3">
+                                <strong>{{ day }}:</strong>
+                                {% for time in times %}
+                                    <span class="badge bg-secondary me-2">{{ time }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

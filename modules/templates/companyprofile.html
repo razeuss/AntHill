@@ -1,0 +1,141 @@
+{% extends "baseStudent.html" %}
+
+{% block title %}Company Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <!-- Left Section: Profile Info -->
+    <div class="profile-info scrollable content">
+        <img src="{{ url_for('static', filename='images/GIO_SANCHEZ.png') }}" alt="Profile Picture" class="profile-picture">
+        <h2>{{ employer_name }} <img src="{{ url_for('static', filename='images/verified.svg') }}" alt="Verified" class="verified-icon"></h2>
+        <p>Iligan City, Philippines</p>
+        <div class="rating">
+            <span>RATING</span>
+            <p class="rating-value">4.8 / 5</p>
+            <div class="stars">
+                &#9733; &#9733; &#9733; &#9733; &#9734;
+            </div>
+        </div>
+        <button class="contact-button">
+            Contact
+            <img src="{{ url_for('static', filename='images/contact.svg') }}" alt="Contact" class="button-icon">
+        </button>
+        
+        <button class="message-button">
+            Message
+            <img src="{{ url_for('static', filename='images/message.svg') }}" alt="Message" class="button-icon">
+        </button>                
+    </div>
+
+    <!-- Divider Line -->
+    <!-- Right Section: Profile Details -->
+    <div class="profile-details" style="border-left: 1px solid black;">
+        <h3 class="section-title">Description</h3>
+        <p>We are a very good company and we would love to hire you 🫵<br>
+            Join us as we pay you more for less. yeah </p>
+        
+        <h3 class="section-title">Job openings</h3>
+        <div class="job-openings">
+            {% if job_postings %}
+                {% for job in job_postings %}
+                    <div class="job-entry">
+                        <!-- Posted Date -->
+                        <div class="posted-date">Posted on {{ job.created_at.strftime('%m/%d/%Y') }}</div>
+                        
+                        <!-- Job Title -->
+                        <h4>{{ job.job_title }}</h4>
+                        
+                        <!-- Combined Job Info Section -->
+                        <div class="payment-info">
+                            Payment: ₱{{ job.payment_amount }} - One-time job - Job date and time: {{ job.job_date }}
+                        </div>
+                        
+                        <!-- Description -->
+                        <p>{{ job.description }}</p>
+                        
+                        <!-- Category Tags -->
+                        <div class="category-tags">
+                            {% for tag in job.categories %}
+                                <span class="category-tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Verified, Rating, and Location Section -->
+                        <div class="additional-info align-items-center">
+                            <div class="verified">
+                                <img src="{{ url_for('static', filename='images/verified.svg') }}" alt="Verified Icon" class="verified-icon">
+                                <span>Verified</span>
+                            </div>
+                            <div class="rating row d-flex " style="width: 200px; padding-top: 8px; ">
+                                <i id="student_rating" class="bi bi-star-fill" style="font-size: 15px; color: gold; margin-right: 5px; width: 10px;"></i>
+                                <span style="padding: 2px;" >Rated 4.8 out of 5</span>
+                            </div>
+                        </div>
+                        
+                        <!-- View Details Button -->
+                        <button 
+                        class="view-details" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#viewdetails_oj"
+                        onclick="populateModal(this)"
+                        data-job-title="{{ job['job_title'] }}"
+                        data-created-at="{{  job['created_at'].strftime('%d/%m/%Y') }}"
+                        data-payment="₱{{  job['payment_amount'] }}"
+                        data-job-category="{{  job['job_category'] }}"
+                        data-exact-date="{{  job['exact_date'] }}"
+                        data-description="{{  job['description'] }}"
+                        data-job-time="{{  job['start_time'] }} - {{  job['end_time'] }}"
+                        data-skills="{{  job['skills'] }}"
+                        data-companyname="{{  employer_name }}">
+                        View Details
+                    </button>                     
+                    </div>
+                    <div class="entry-line"></div>
+                {% endfor %}
+            {% else %}
+                <p>No job postings available.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    {% include 'Student main templates/student_dashboard_oj2.html' %}
+
+</div>
+
+
+<script>
+    function populateModal(button) {
+    // Extract data attributes from the button
+    const title = button.getAttribute('data-job-title');
+    const createdAt = button.getAttribute('data-created-at');
+    const payment = button.getAttribute('data-payment');
+    const category = button.getAttribute('data-job-category');
+    const exactDate = button.getAttribute('data-exact-date');
+    const description = button.getAttribute('data-description');
+    const jobTime = button.getAttribute('data-job-time');
+    const skills = button.getAttribute('data-skills') || 'No skills specified';
+    const rating = button.getAttribute('data-ratings');
+    const company = button.getAttribute('data-companyname');
+    
+    // Populate modal content
+    document.querySelector('.modal-body .title').textContent = title || 'N/A';
+    document.querySelector('.modal-body .posted_on').textContent = `Posted on ${createdAt}`;
+    document.querySelector('.modal-body .job-category').textContent = category;
+    document.querySelector('.modal-body .job-payment').textContent = payment;
+    document.querySelector('.modal-body .job-date').textContent = exactDate;
+    document.querySelector('.modal-body .job-time').textContent = jobTime;
+    document.querySelector('.modal-body .company_name').textContent = company;
+    document.querySelector('.modal-body .job-description').textContent = description || 'No description available';
+    
+    // Handling skills (if any)
+    const skillsContainer = document.querySelector('.modal-body #student_skills');
+    skillsContainer.innerHTML = skills
+        .split(', ')
+        .map(skill => `<span>${skill}</span>`)
+        .join(' ');
+}
+
+</script>
+
+
+{% endblock %}

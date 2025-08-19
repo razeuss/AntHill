@@ -1,0 +1,94 @@
+{% extends "baseCompany.html" %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styleStudents.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="profile-container mt-5" style="padding-top: 80px;">
+    <!-- Left Section: Profile Info -->
+    <div class="profile-info">
+        <!-- Use dynamic profile picture, or a default if not provided -->
+        <img src="{{ url_for('static', filename=student['profile_picture'] if student['profile_picture'] else 'images/StudentProfile.svg') }}" alt="Profile Picture" class="profile-picture">
+        
+        <h2>{{ student['student_name'] }} 
+            <!-- Verified icon (you can also check if student is verified, e.g., student['verified'] if available) -->
+            <img src="{{ url_for('static', filename='images/verified.svg') }}" alt="Verified" class="verified-icon">
+        </h2>
+
+        <p>{{ student['course'] }}</p>
+
+        <div class="rating">
+            <span>RATING</span>
+            <p class="rating-value">{{ student.get('rating', 'Not rated') }}</p>
+            <div class="stars">
+                {% for i in range(5) %}
+                    {% if i < student.get('rating', 0) %}
+                        &#9733;
+                    {% else %}
+                        &#9734;
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Divider Line -->
+    <div class="divider-line"></div>
+
+    <!-- Right Section: Profile Details -->
+    <div class="profile-details">
+        <h3 class="section-title">Looking for</h3>
+        <p>{{ student.get('looking_for', 'One-time Job') }}</p>
+        
+        <h3 class="section-title">Skills</h3>
+        {% if student.get('skills') %}
+        <div class="skills">
+            {% for skill in student['skills'] %}
+                <span class="skill-tag">{{ skill }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <span class="category-tag">Photography</span>
+        <span class="category-tag">Coding</span>
+        <span class="category-tag">Swimming</span>
+        {% endif %}
+        
+
+        <h3 class="section-title">Availability</h3>
+        <p>Wednesday (2PM - 10PM)<br>Saturday (2PM - 10PM)</p>
+
+        <h3 class="section-title">Job History</h3>
+        {% if student.get('job_history') %}
+        <div class="job-history">
+            {% for job in student['job_history'] %}
+            <div class="job-entry">
+                <h4>{{ job['title'] }}</h4>
+                <div class="job-details">
+                    <div class="date">
+                        <img src="{{ url_for('static', filename='images/Calendar.svg') }}" alt="Calendar icon" class="icon">
+                        Completed on {{ job['completion_date'] }}
+                    </div>
+                    <div class="location">
+                        <img src="{{ url_for('static', filename='images/Location.svg') }}" alt="Location icon" class="icon">
+                        {{ job['location'] }}
+                    </div>
+                </div>
+                <span class="category-tag">{{ job['category'] }}</span>
+                <p>{{ job['description'] or "No description available." }}</p>
+                <div class="job-rating">
+                    <img src="{{ url_for('static', filename='images/rating.svg') }}" alt="Star Icon" class="star-icon">
+                    <span>{{ job['rating'] }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p>No job history available.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

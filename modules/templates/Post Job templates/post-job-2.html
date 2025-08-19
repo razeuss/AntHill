@@ -1,0 +1,129 @@
+{% extends "baseCompany.html" %}
+
+{% block title %}Post Job{% endblock %}
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/Post create and details css/post-job.css') }}"> 
+{%endblock%}
+{% block content %}
+<main class="main-content container mt-5" style="padding-top: 80px;">
+  <div class="row d-flex justify-content-center gx-1">
+    <!-- Left Section -->
+    <div class="col-md-5">
+      <div class="mb-3 text-thinner" id="text">
+        <p>2/3&nbsp;&nbsp;&nbsp;&nbsp;Create job post</p>
+      </div>
+      <div class="mb-3">
+        <h1>What are the main skills <br> required for your work?</h1>
+      </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="col-md-4">
+      <form method="POST" action="{{ url_for('postjob.postjob_step2') }}">
+        <div class="mb-3">
+          <label for="searchskill" class="form-label">Search and add up to 10 skills</label>
+          <div class="input-container" style="position: relative; width: 100%; max-width: 400px;">
+            <div style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%);">
+              <i class="fas fa-search search-icon" style="color: black;"></i>
+            </div>
+            <input type="text" id="searchskill" class="form-control" style="padding-left: 35px; border: 2px solid #f0f0f0; width: 100%;" autocomplete="off">
+            <div id="autocomplete-suggestions" class="autocomplete-dropdown" style="position: absolute; top: 100%; left: 0; right: 0; z-index: 10; background-color: white; border: 1px solid #ccc; display: none;"></div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <p style="opacity: 0.5;">For the best results, add 3-5 skills</p>
+        </div>
+
+        <div class="mb-3">
+          <p>Selected skills:</p>
+          <div class="tag-container"></div>
+          <input type="hidden" name="skills" value="" /> <!-- JSON string of skill names -->
+      </div>
+
+        <div class="mb-3 mt-4" style="max-width: 400px; display: flex; justify-content: center; align-items: center; height: 60px;">
+          <button class="btn btn-danger" type="submit" style="width: 100%; text-align: center;">Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+<script type="text/javascript">
+    // Ensure skills is a valid list or array
+    var allSkills = {{ skills | default([]) | tojson }};
+    console.log(allSkills);  // Check the output to ensure it's valid JSON
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const tagContainer = document.querySelector(".tag-container");
+    const skillsHiddenInput = document.querySelector('input[name="skills"]');
+    const skillInput = document.getElementById("searchskill");
+    const autocompleteDiv = document.getElementById("autocomplete-suggestions");
+
+    
+    const allSkills = window.allSkills || [];  
+
+    // Update hidden input value with selected skills
+    const updateHiddenInput = () => {
+        const selectedSkills = Array.from(tagContainer.getElementsByClassName("tag")).map(tag => 
+            tag.textContent.replace('×', '').trim()
+        );
+        skillsHiddenInput.value = JSON.stringify(selectedSkills);
+    };
+
+    // Add skill to tag container and update hidden input
+    const addSkill = (skill) => {
+        // Check for duplicates by comparing skill names (not including the '×' close button)
+        if (Array.from(tagContainer.getElementsByClassName("tag")).some(tag => tag.textContent.replace('×', '').trim() === skill)) return;
+
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = skill;
+
+        // Create the close icon (Font Awesome icon)
+        const closeBtn = document.createElement("i");
+        closeBtn.className = "fas fa-times close-btn"; // Font Awesome 'times' icon
+        closeBtn.style.cursor = "pointer"; // Change cursor to pointer for better UX
+        closeBtn.addEventListener("click", () => {
+            tag.remove();
+            updateHiddenInput(); // Update the hidden input when tag is removed
+        });
+
+       
+        tag.appendChild(closeBtn);
+        tagContainer.appendChild(tag);
+
+        updateHiddenInput(); 
+    };
+
+    
+    skillInput.addEventListener("input", () => {
+        const query = skillInput.value.toLowerCase();
+        autocompleteDiv.innerHTML = "";
+        
+        if (query.length > 1) {
+           
+            const filteredSkills = allSkills.filter(skill => skill.toLowerCase().includes(query));
+            
+            filteredSkills.forEach(skill => {
+                const suggestion = document.createElement("div");
+                suggestion.textContent = skill;
+                suggestion.classList.add("autocomplete-item");
+                suggestion.addEventListener("click", () => {
+                    addSkill(skill); 
+                    skillInput.value = ""; 
+                    autocompleteDiv.innerHTML = ""; 
+                    autocompleteDiv.style.display = "none";
+                });
+                autocompleteDiv.appendChild(suggestion);
+            });
+            
+            autocompleteDiv.style.display = filteredSkills.length ? "block" : "none";
+        } else {
+            autocompleteDiv.style.display = "none";
+        }
+    });
+});
+</script>
+{% endblock %}

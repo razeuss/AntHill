@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Employer Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/company_registration.css') }}">
+
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/anthill-logo.png') }}" alt="AntHill Logo" width="127" height="32">
+        </div>
+        <nav class="nav-links"> 
+            <a href="#getting-started">Getting Started</a>
+            <a href="#for-students">For Students</a>
+            <a href="#for-employers">For Employers</a>
+            <a href="#footer">About Us</a>
+        </nav>
+    </header>
+
+    <div class="signup-container">
+        <h1 class="signup-title">Create Employer Account</h1>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="{{ category }}-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if not session.get('employer_id') %}
+            <!-- Show this before Google OAuth -->
+            <a href="{{ url_for('oauth.employer_signup') }}" class="google-signup-btn">
+                Sign up with Google
+            </a>
+        {% else %}
+            <!-- Show this after Google OAuth -->
+            <form action="{{ url_for('views.process_signup') }}" method="POST">
+                <div class="form-group">
+                    <label>Name</label>
+                    <input type="text" name="name" value="{{ session.get('employer_name', '') }}" class="readonly-field" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" value="{{ session.get('employer_email', '') }}" class="readonly-field" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Company Name</label>
+                    <input type="text" name="company_name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Verify Password</label>
+                    <input type="password" name="verify_password" required>
+                </div>
+
+                <button type="submit" class="google-signup-btn" style="background-color: #7a0019;">
+                    Complete Registration
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</body>
+</html>

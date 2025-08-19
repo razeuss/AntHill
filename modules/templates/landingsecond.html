@@ -1,0 +1,31 @@
+{% extends "index.html" %}
+{% block title %}AntHill{% endblock %}
+{% block styles %} <link rel="stylesheet" href="{{ url_for('static', filename='css/landingsecond.css') }}"> {%endblock%}
+{% block content %}
+<div class="img-background"></div>
+<div class="container">
+  <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AntHill Logo" class="logo" />
+  <p>Join as a Student or as an Employer</p>
+  <div class="card-wrapper">
+    <a href="{{ url_for('oauth.student_signup') }}">
+      <div class="card" id="student">
+        <img src="{{ url_for('static', filename='images/students.jpg') }}" alt="Student" />
+        <div class="card-content">
+          I'm a Student, looking for work.
+        </div>
+      </div>
+    </a>
+    <a href="{{ url_for('oauth.employer_signup') }}">
+      <div class="card" id="employer">
+        <img src="{{ url_for('static', filename='images/employers.jpg') }}" alt="Employer" />
+        <div class="card-content">
+          I'm an Employer, hiring for work.
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="footer">
+    Already have an account? <a href="{{ url_for('signup.login_route') }}">Sign in</a>
+  </div>
+</div>
+{% endblock %}

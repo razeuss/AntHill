@@ -1,0 +1,344 @@
+html {
+    scroll-behavior: smooth;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    color: #000;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* Header styles */
+header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    background-color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 1rem 2rem;
+    z-index: 1000;
+}
+
+header .logo {
+    width: 127px;
+    height: 31.82px;
+    margin-right: 20px; 
+}
+
+header nav {
+    display: flex;
+    gap: 20px; 
+}
+
+header nav a {
+    margin-left: 1rem;
+    color: #000;
+    text-decoration: none;
+}
+
+/* Main section styling */
+.intro {
+    padding: 4rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    position: relative;
+    overflow: hidden; 
+    min-height: 617px; 
+}
+
+
+/* Background images */
+.intro::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('../images/intro.jpg'); /* Default background */
+    background-size: cover; 
+    background-position: center; 
+    z-index: -1; 
+    transition: background-image 1s ease-in-out;
+    opacity: 0.5;
+}
+
+.intro::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #5E5E5EBD; 
+    z-index: -1; 
+}
+
+/* different background classes */
+.intro.bg-1::before {
+    background-image: url('../images/intro.jpg');
+}
+
+.intro.bg-2::before {
+    background-image: url('../images/intro2.jpg');
+}
+
+.intro.bg-3::before {
+    background-image: url('../images/intro3.jpg');
+}
+
+.intro.bg-4::before {
+    background-image: url('../images/intro4.jpg');
+}
+
+
+.intro .section-content {
+    position: relative; 
+    z-index: 1; 
+    max-width: 1200px;
+    margin: auto;
+}
+
+
+.intro .text-content {
+    position: relative; 
+    z-index: 1; 
+    width: 1500px; 
+    height: 1000px; 
+    top: 260px; 
+    left: 100px; 
+    opacity: 1; 
+}
+
+
+
+.intro h1 {
+    font-size: 80px; 
+    font-family: 'Inter', sans-serif; 
+    font-weight: 700; 
+    line-height: 90%; 
+    color: #FFFFFF; 
+    width: 778px; 
+    margin-bottom: 1rem; 
+}
+
+.intro p {
+    width: 722px;
+    height: 231px; 
+    flex-shrink: 0; 
+    
+    color: #FFFFFF; 
+    font-family: 'Inter', sans-serif; 
+    font-size: 24px; 
+    font-style: normal; 
+    font-weight: 400; 
+    line-height: 29.05px; 
+    margin-bottom: 2rem; 
+}
+
+.intro .buttons {
+    display: flex;
+    gap: 1rem;
+}
+
+/* Button styles */
+.get-started, .sign-in {
+    background-color: transparent; 
+    color: white;
+    border: 2px solid white; 
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s, color 0.3s, border 0.3s; /* Add transition for smooth hover effect */
+}
+
+.get-started:hover, .sign-in:hover {
+    background-color: #FFF; 
+    color: #5D0706; 
+    border: 2px solid #5D0706; 
+}
+
+
+.primary, .secondary {
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    border: 2px solid #5D0706; 
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.3s, color 0.3s; /* Transition effect */
+}
+
+/* Hover styles for specific buttons */
+.primary:hover,
+.secondary:hover { 
+    background-color: #fff; 
+    color: #5D0706;         
+}
+
+/* Specific styles for buttons */
+.primary {
+    background-color: #5D0706;
+    color: #fff;              
+}
+
+.secondary {
+    background-color: #fff;   
+    color: #5D0706;            
+}
+
+/* Section layout for For Students and For Employers */
+
+.rounded-white-space {
+    width: 100%;
+    height: 100px; 
+    background-color: #fff; 
+    position: relative; 
+    top: -50px; 
+    border-radius: 50px 50px 0 0; 
+    margin: 0 auto; 
+    opacity: 1; 
+    z-index: 1; 
+}
+
+.students-employers {
+    padding: 4rem 2rem;
+    background-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.section-item {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    max-width: 1200px;
+    margin: auto;
+}
+
+.section-item img {
+    width: 595px;
+    height: 602px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.section-item div {
+    max-width: 50%;
+}
+
+/* For Students and For Employers headings */
+#for-students h2,
+#for-employers h2 {
+    color: #000; 
+    font-family: 'Inter', sans-serif; 
+    font-size: 36px; 
+    font-style: normal; 
+    font-weight: 700; 
+    line-height: 29.05px; 
+    margin-bottom: 1rem; 
+}
+
+/* for the paragraph texts in For Students and For Employers */
+#for-students p,
+#for-employers p {
+    color: #676767; 
+    font-family: 'Inter', sans-serif; 
+    font-size: 24px; 
+    font-style: normal; 
+    font-weight: 400; 
+    line-height: normal; 
+    margin-bottom: 1.5rem; 
+}
+
+button {
+    background-color: #5D0706; 
+    color: #fff;              
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+#for-students .section-item {
+    flex-direction: row;
+}
+
+#for-employers .section-item {
+    flex-direction: row-reverse;
+}
+
+/* Footer Styles */
+footer {
+    background-color: #5D0706;
+    color: #fff; 
+    text-align: center;
+    padding: 2rem;
+    font-size: 1rem;
+}
+
+footer .about-us {
+    font-weight: bold; 
+    color: #fff; 
+}
+
+footer .description {
+    color: #fff; 
+}
+
+footer .copyright {
+    color: #FFA401; 
+}
+
+footer .about-us,
+footer .description,
+footer .copyright {
+    margin-bottom: 1rem; 
+}
+
+footer p {
+    margin: 1rem 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    header nav {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .intro, .students-employers {
+        padding: 2rem 1rem;
+    }
+
+    .section-content,
+    .section-item {
+        flex-direction: column;
+    }
+
+    .section-item img {
+        width: 100%;
+        height: auto;
+    }
+
+    .section-item div,
+    .text-content {
+        max-width: 100%;
+        text-align: center;
+    }
+}
+
+
+/* studentprofile.html */

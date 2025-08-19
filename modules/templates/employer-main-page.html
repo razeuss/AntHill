@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employer Main Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        header {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px;
+            text-align: center;
+        }
+        .container {
+            padding: 20px;
+            max-width: 800px;
+            margin: 40px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .info {
+            margin-bottom: 20px;
+        }
+        .info h2 {
+            margin: 0 0 10px;
+        }
+        .info p {
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Welcome to the Employer Main Page</h1>
+    </header>
+    <div class="container">
+        <div class="info">
+            <h2>Employer Information</h2>
+            <p>Company Name: {{ data.company_name }}</p>
+            <p>Contact Info: {{ data.contact_info }}</p>
+            <p>Employer Name: {{ data.name }}</p>
+            <p>Email: {{ data.email }}</p>
+            <p>Password: ********</p>
+        </div>
+        <p>This is a placeholder page for employers. Here, you can add more detailed information and functionality specific to your employer users.</p>
+    </div>
+</body>
+</html>

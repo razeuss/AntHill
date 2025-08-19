@@ -1,0 +1,195 @@
+{% extends "baseCompany.html" %}
+
+{% block title %}Browse Students{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/employer main css/browse_mainpage.css') }}">
+{% endblock %}
+
+{% block content %}
+<style>
+    /* CSS styles from above */
+    html, body {
+        overflow: hidden;
+    }
+    body {
+        overflow-y: auto;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    body::-webkit-scrollbar {
+        display: none;
+    }
+</style>  
+<main class="main-content container d-flex flex-column align-items-center mt-4">
+
+    <!-- Search Bar -->
+    <div class="search-bar mb-4">
+        <input type="text" id="studentSearch" class="form-control" placeholder="Search" 
+               style="width: 1130px; height: 46px; border: 2px solid #d3d3d3; border-radius: 10px;">
+    </div>
+
+    <!-- Student List -->
+    <div class="student-list d-flex flex-column align-items-center your-scrollable-element" id="studentList" 
+         style="width: 1130px; max-height: 750px; overflow-y: auto;">
+
+        {% for student in students %}
+        <div class="student-card mb-0 p-4" style="width: 100%; background-color: #fff; border-bottom: 2px solid #d3d3d3;">
+            
+            <!-- Card Header -->
+            <div class="row gap-1 align-items-start mb-2">
+                <div class="d-flex justify-content-start text-start align-items-start" style="width: 68.2%;">
+                    <i class="bi bi-person-circle" 
+                        style="margin-top: -8px; margin-right: 15px; font-size: 50px; vertical-align: middle; color: black; cursor: pointer;" 
+                        onclick="window.location.href='/profiles/student/profile/{{ student.student_id }}'"></i>
+                    <div>
+                        <p class="mb-0" style="font-size: 20px; font-weight: 500; color: black;">
+                            {{ student.student_name }}
+                        </p>
+                        <p class="text-muted mb-0" style="font-size: 14px;">
+                            {{ student.course }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rating d-flex align-items-center row mx-auto" style="width: 20%;">
+                    <span style="width: 140px; margin: 0px;" ><i class="bi bi-star-fill" style="color: gold; width: 10px; margin-right: 8px;"></i>Rated {{ student.rating or "4" }} out of 5</span>
+                </div>
+
+                <button class="invite-to-job" 
+                        style="width: 11%;"
+                        data-student-id="{{ student.student_id }}" 
+                        data-student-name="{{ student.student_name }}" 
+                        data-student-course="{{ student.course }}">Invite to Job</button>
+            </div>
+
+            <!-- Skills Section -->
+            <div class="skills mb-3 mt-0">
+                {% if student['skills'] %}
+                    {% for skill in student.skills.split(', ') %}
+                    <span class="me-2">{{ skill }}</span>
+                    {% endfor %}
+                {% else %}
+                    <span class="text-muted">No skills specified</span>
+                {% endif %}
+            </div>
+
+            <!-- Description -->
+            <p class="description text-start mb-4" style="font-size: 16px; color: #333;">
+                {{ student.description or "No description provided." }}
+            </p>
+        </div>
+        {% endfor %}
+
+        <!-- No Students Fallback -->
+        {% if not students %}
+        <p class="text-muted mt-3">No students found matching your criteria.</p>
+        {% endif %}
+
+    </div>
+
+    <!-- Invite Modal -->
+    <div class="modal fade" id="inviteModal" tabindex="-1" aria-labelledby="inviteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content py-2 px-2">
+
+                <div class="modal-header">
+                    <h5 class="modal-title" id="inviteModalLabel">Invite to job</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="d-flex justify-content-start text-start align-items-start ms-4 mt-2">
+                    <i class="bi bi-person-circle" 
+                       style="margin-top: -2px; margin-right: 15px; font-size: 40px; vertical-align: middle; color: black; cursor: pointer;" 
+                       onclick="window.location.href='/student/profile'"></i>
+                    <div>
+                        <p  id="modalStudentName" class="mb-0" style="font-size: 18px; font-weight: 500; color: black;  margin-top: 4px;">
+                            
+                        </p>
+                        <p id="modalStudentCourse" class="text-muted mb-0" style="font-size: 14px; margin-top: -6px;">
+                            
+                        </p>
+                    </div>
+                </div>
+
+                <div class="modal-body mb-4">
+                    <textarea style="border: 2px solid #d3d3d3; " id="inviteMessage" class="form-control mb-3" rows="3" placeholder="Write a message (optional)"></textarea>
+                    <select style="border: 2px solid #d3d3d3; " id="jobDropdown" class="form-select">
+                        <option value="" disabled selected>Select a job posting</option>
+                        {% for job in jobs %}
+                        <option value="{{ job.job_id }}">{{ job.job_title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class=" " style="background-color: white; color: #7a0019; " data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" id="sendInvite" class=" ">Send Invite</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const inviteButtons = document.querySelectorAll("button.invite-to-job");
+        const modalStudentName = document.getElementById("modalStudentName");
+        const modalStudentCourse = document.getElementById("modalStudentCourse");
+        const inviteMessage = document.getElementById("inviteMessage");
+        const jobDropdown = document.getElementById("jobDropdown");
+        const sendInvite = document.getElementById("sendInvite");
+        const inviteModal = new bootstrap.Modal(document.getElementById("inviteModal"));
+
+        let selectedStudentId = null;
+
+        
+        inviteButtons.forEach(button => {
+            button.addEventListener("click", () => {
+                selectedStudentId = button.dataset.studentId; 
+                modalStudentName.textContent = button.dataset.studentName; 
+                modalStudentCourse.textContent = button.dataset.studentCourse; 
+
+                inviteMessage.value = ""; 
+                jobDropdown.selectedIndex = 0; 
+
+                inviteModal.show(); 
+            });
+        });
+
+        
+        sendInvite.addEventListener("click", async () => {
+            const jobId = jobDropdown.value;
+            const message = inviteMessage.value.trim();
+
+            if (!jobId) {
+                alert("Please select a job posting.");
+                return;
+            }
+
+            try {
+                const response = await fetch("/invite_student", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ student_id: selectedStudentId, job_id: jobId, message }),
+                });
+
+                const result = await response.json();
+                if (result.status === "success") {
+                    alert(result.message);
+                    inviteModal.hide();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert("An error occurred while sending the invite. Please try again.");
+                console.error(error);
+            }
+        });
+    });
+</script>
+
+{% endblock %}

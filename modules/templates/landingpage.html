@@ -1,0 +1,76 @@
+{% extends "index.html" %}
+
+{% block title %}AntHill{% endblock %}
+{% block styles %} <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}"> {%endblock%}
+{% block content %}
+<!-- Header -->
+<header>
+    <div class="logo">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="AntHill Logo" width="127" height="32">
+    </div>
+    <nav class="nav-links"> 
+        <a href="#getting-started">Getting Started</a>
+        <a href="#for-students">For Students</a>
+        <a href="#for-employers">For Employers</a>
+        <a href="#footer">About Us</a>
+    </nav>
+</header>
+
+<!-- Main Section -->
+<main>
+    <!-- Build Your Work Connections Section -->
+    <section id="getting-started" class="intro">
+        <div class="section-content">
+            <div class="text-content">
+                <h1>Build Your Work <br>Connections.</h1>
+                <p>At AntHill, students and employers create lasting work partnerships. Post your job or skills. Find your perfect match. Join our trusted network where campus talent meets work opportunity. Start your journey today.</p>
+                <div class="buttons">
+                    <div onclick="window.location.href='{{ url_for('views.landingsecond') }}'" class="get-started">Get Started</div>
+                    <button onclick="window.location.href='{{ url_for('signup.login_route') }}'" class="sign-in">Sign In</button>                        
+                </div>
+            </div>
+        </div>
+    </section>    
+
+    <div class="rounded-white-space"></div>
+
+    <!-- For Students Section -->
+    <section id="for-students" class="students-employers">
+        <div class="section-item">
+            <img src="{{ url_for('static', filename='images/students.jpg') }}" alt="Students collaborating" class="section-image">
+            <div>
+                <h2>For Students</h2>
+                <p>Create your profile with your skills and availability. Choose flexible work options that suit your schedule. After each job, rate your experience and build your reputation.</p>
+                <a href="{{ url_for('oauth.student_signup') }}">
+                    <button class="primary">Create a Student Account</button>
+                </a> 
+            </div>
+        </div>
+    </section>
+
+    <!-- For Employers Section -->
+    <section id="for-employers" class="students-employers">
+        <div class="section-item">
+            <img src="{{ url_for('static', filename='images/employers.jpg') }}" alt="Employer working" class="section-image">
+            <div>
+                <h2>For Employers</h2>
+                <p>Post job openings with clear details, browse student profiles, and connect with talent that fits your business needs. Share feedback to build a trusted community.</p>
+                <a href="{{ url_for('oauth.employer_signup') }}">
+                    <button class="primary">Create an Employer Account</button>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer id="footer"> 
+    <p class="about-us">About Us</p>
+    
+    <p class="description">
+        AntHill connects MSU-IIT students needing flexible work with employers seeking reliable talent. Our platform focuses on simplicity, community, and trusted connections.
+    </p>
+    
+    <p class="copyright">&copy; AntHill 2024</p>
+</footer>
+{% endblock %}
